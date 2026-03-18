@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/gaifare-hyphae-apis-demo/static/css/main.e865cf5f.css",
+    "main.js": "/gaifare-hyphae-apis-demo/static/js/main.84be9af9.js",
+    "static/js/453.e44f460e.chunk.js": "/gaifare-hyphae-apis-demo/static/js/453.e44f460e.chunk.js",
+    "index.html": "/gaifare-hyphae-apis-demo/index.html",
+    "main.e865cf5f.css.map": "/gaifare-hyphae-apis-demo/static/css/main.e865cf5f.css.map",
+    "main.84be9af9.js.map": "/gaifare-hyphae-apis-demo/static/js/main.84be9af9.js.map",
+    "453.e44f460e.chunk.js.map": "/gaifare-hyphae-apis-demo/static/js/453.e44f460e.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.e865cf5f.css",
+    "static/js/main.84be9af9.js"
+  ]
+}
