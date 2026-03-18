@@ -1,167 +1,103 @@
-# GAIFARE Demo
+# GAIFARE / HYPHAE APIS Integration Demo
 
-**Generative AI For Autonomous Renewable Energy (GAIFARE)** - Interactive Demo
+**Live Demo:** [https://open-renewable-energy-systems.github.io/gaifare-hyphae-apis-demo](https://open-renewable-energy-systems.github.io/gaifare-hyphae-apis-demo)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-View%20Online-brightgreen)](https://open-renewable-energy-systems.github.io/gaifare_demo/)
-[![GitHub](https://img.shields.io/github/stars/open-renewable-energy-systems/gaifare?style=social)](https://github.com/open-renewable-energy-systems/gaifare)
-[![LF Energy](https://img.shields.io/badge/LF%20Energy-ORES-blue)](https://lfenergy.org/projects/ores-open-renewable-energy-systems/)
-
-An interactive demonstration of AI-powered autonomous renewable energy systems featuring real-time energy flow visualization, intelligent agent negotiations, and smart grid optimization.
-
-## ✨ Features
-
-- **Live Energy Flow Network** - Visual representation of energy flows between solar, wind, battery, home, and grid
-- **AI Agent System** - Clickable agents showing detailed working status, performance metrics, and current tasks
-- **Intelligent Negotiations** - Real-time agent negotiations for optimal energy management
-- **Smart Decisions** - AI-driven decisions with detailed analysis and implementation steps
-- **Performance Analytics** - System performance tracking with cost savings and environmental impact
-- **Dynamic Visualizations** - Animated energy flows with directional indicators
-
-## 🚀 Live Demo
-
-Visit the live demo: **[https://open-renewable-energy-systems.github.io/gaifare_demo/](https://open-renewable-energy-systems.github.io/gaifare_demo/)**
-
-## 🛠️ Local Installation & Setup
-
-### Prerequisites
-
-- **Node.js** (version 16 or higher)
-- **npm** (comes with Node.js)
-- **Git**
-
-### Installation Steps
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/open-renewable-energy-systems/gaifare_demo.git
-   cd gaifare_demo
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**
-
-   ```bash
-   npm start
-   ```
-
-4. **Open in browser**
-
-   The demo will automatically open at [http://localhost:3000](http://localhost:3000)
-
-### Build for Production
-
-To create a production build:
-
-```bash
-npm run build
-```
-
-The build files will be created in the `build` folder, ready for deployment.
-
-## 🏗️ Project Structure
-
-```text
-gaifare_demo/
-├── public/
-│   ├── index.html          # HTML template
-│   ├── manifest.json       # App manifest
-│   └── favicon.ico         # App icon
-├── src/
-│   ├── App.tsx            # Main application component
-│   ├── index.tsx          # React entry point
-│   └── ...
-├── package.json           # Dependencies and scripts
-└── README.md             # This file
-```
-
-## 🎮 How to Use
-
-1. **Energy Flow Network** - Observe real-time energy generation, consumption, and grid interactions
-2. **Click AI Agents** - Click any agent in the "Active AI Agents" section to see detailed status
-3. **View Negotiations** - Click negotiations to see detailed agent conversations and outcomes
-4. **Explore Decisions** - Click AI decisions to understand the reasoning and implementation
-5. **Performance Analysis** - Click on performance metrics for detailed system analysis
-6. **Star the Project** - Use the GitHub star button to support the GAIFARE project
-
-## 🤖 AI Agents
-
-The demo features several intelligent agents:
-
-- **Smart Home Agent** - Manages home energy consumption and comfort optimization
-- **EV Charging Agent** - Optimizes electric vehicle charging schedules
-- **Battery Storage Agent** - Handles energy storage and grid support decisions
-- **Solar Generation Agent** - Manages solar panel performance and maintenance
-- **Wind Generation Agent** - Optimizes wind turbine operations
-
-### Demo vs. Production Architecture
-
-**🖥️ Current Demo Implementation:**
-- Frontend simulation running in your browser
-- Agents are React components with simulated behaviors
-- No real hardware integration (demonstration purposes)
-
-**🏭 Real GAIFARE Deployment:**
-- **Edge Devices**: Agents run on local hardware (home energy controllers, smart inverters, IoT gateways)
-- **Hybrid Architecture**: Edge handles real-time decisions, cloud manages complex negotiations
-- **Distributed Network**: Agent-to-agent communication across neighboring homes
-- **Benefits**: Low latency, privacy protection, resilience during outages, local autonomy
-
-The demo showcases the intelligent behaviors and decision-making concepts that would be deployed on actual edge devices in production systems.
-
-## 🔧 Technology Stack
-
-- **React 19** - Frontend framework
-- **TypeScript** - Type-safe JavaScript
-- **Tailwind CSS** - Utility-first CSS framework
-- **Lucide React** - Modern icon library
-- **GitHub Actions** - CI/CD pipeline
-- **GitHub Pages** - Hosting platform
-
-## 🌍 About GAIFARE
-
-GAIFARE (Generative AI For Autonomous Renewable Energy) is part of [LF Energy ORES](https://lfenergy.org/projects/ores-open-renewable-energy-systems/) (Open Renewable Energy Systems), working to advance AI-driven solutions for renewable energy management.
-
-### Key Goals
-
-- Autonomous energy system management through AI agents
-- Optimized renewable energy utilization
-- Reduced grid dependency and costs
-- Environmental impact minimization
-- Community-driven open source development
-
-## 🤝 Contributing
-
-We welcome contributions! Here's how you can help:
-
-1. **Star the main project**: [GAIFARE Repository](https://github.com/open-renewable-energy-systems/gaifare)
-2. **Report issues** or suggest features
-3. **Submit pull requests** with improvements
-4. **Share the demo** with others interested in renewable energy
-
-## 📄 License
-
-This project is part of the GAIFARE initiative under LF Energy ORES. Please see the main [GAIFARE repository](https://github.com/open-renewable-energy-systems/gaifare) for licensing information.
-
-## 🔗 Links
-
-- **Main Project**: [GAIFARE Repository](https://github.com/open-renewable-energy-systems/gaifare)
-- **LF Energy ORES**: [Project Page](https://lfenergy.org/projects/ores-open-renewable-energy-systems/)
-- **Organization**: [Open Renewable Energy Systems](https://github.com/open-renewable-energy-systems)
-- **Live Demo**: [Demo Site](https://open-renewable-energy-systems.github.io/gaifare_demo/)
-
-## 📧 Support
-
-For questions or support:
-
-- Visit the [main GAIFARE repository](https://github.com/open-renewable-energy-systems/gaifare)
-- Check the [LF Energy ORES project page](https://lfenergy.org/projects/ores-open-renewable-energy-systems/)
+An interactive demonstration of [GAIFARE](https://github.com/open-renewable-energy-systems/gaifare) (Generative AI For Autonomous Renewable Energy) integrated with [HYPHAE APIS](https://github.com/hyphae/APIS) (Autonomous Power Interchange System) — a real peer-to-peer energy sharing backend.
 
 ---
 
-**Built with ❤️ for sustainable energy futures!**
+## Screenshots
+
+### GAIFARE / HYPHAE APIS Integration Demo — Live Energy Flow
+
+![GAIFARE HYPHAE APIS Integration Demo](docs/screenshots/gaifare-demo.png)
+
+### APIS Hardware Emulator (localhost:4390)
+
+![APIS HW Emulator](docs/screenshots/apis-emulator.png)
+
+---
+
+## What This Demo Shows
+
+GAIFARE visualizes live energy data from the APIS backend in real time:
+
+- **Live Energy Flow Network** — animated flows between solar, wind, battery, home, and EV nodes
+- **● APIS Live badge** — switches from simulation to live data when APIS emulator is running
+- **System Planning Tool** — configure your energy system with AI-powered recommendations
+- **AI Agent negotiations** — multi-agent autonomous energy trading decisions
+
+---
+
+## Architecture
+
+```
+APIS Emulator (localhost:4390)
+  └── /get/log  →  battery RSoC, solar PVC power, home load per node
+  └── /deals    →  active P2P energy trades (EV charging current)
+         │
+         ▼  (polled every 2s via CRA proxy)
+GAIFARE React App (localhost:3000)
+  └── useAPISData hook → maps live data to energy flow visualization
+  └── Falls back to simulation when APIS is unreachable
+```
+
+**Key data mappings:**
+
+| GAIFARE display | APIS field |
+|---|---|
+| Battery level % | `emu.rsoc` averaged across all nodes |
+| Solar generation | `emu.pvc_charge_power` summed (W → kW) |
+| Home consumption | `emu.ups_output_power` summed (W → kW) |
+| EV charging | `deal.dealGridCurrentA × 350V` from active P2P deals |
+| Grid export | `dcdc.meter.wg` when negative (W → kW) |
+
+---
+
+## Running Locally
+
+### 1. Start the HYPHAE APIS Emulator
+
+Requires Docker:
+
+```bash
+docker run -d \
+  -p 4390:4390 \
+  -p 4382:4382 \
+  -p 8000:8000 \
+  -p 27017:27017 \
+  --name apis-dev \
+  3akare/hyphaes-stable:latest tail -f /dev/null
+
+docker exec apis-dev bash -c \
+  "cd /APIS/apis-emulator && . venv/bin/activate && ./startEmul.py 4 &"
+```
+
+Emulator UI: [http://localhost:4390](http://localhost:4390)
+
+### 2. Start GAIFARE
+
+```bash
+npm install
+npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000) — the header shows **● APIS Live** when connected.
+
+### 3. Simulation Mode (no APIS required)
+
+Without the APIS backend, GAIFARE automatically falls back to a built-in simulation. No configuration needed.
+
+---
+
+## Related Projects
+
+- [GAIFARE](https://github.com/open-renewable-energy-systems/gaifare) — Generative AI For Autonomous Renewable Energy
+- [HYPHAE APIS](https://github.com/hyphae/APIS) — Autonomous Power Interchange System
+- [LF Energy ORES](https://github.com/orgs/open-renewable-energy-systems/repositories) — Open Renewable Energy Systems
+
+---
+
+## License
+
+Apache License 2.0

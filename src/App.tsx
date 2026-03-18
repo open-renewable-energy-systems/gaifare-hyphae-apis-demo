@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Settings, Brain, Wifi, Zap, Battery, Home, Sun, Wind, Car, TrendingUp } from 'lucide-react';
 import { useSystemPlanning } from './hooks/useSystemPlanning';
 import { SystemPlanningPanel } from './components/SystemPlanning';
+import { useAPISData } from './hooks/useAPISData';
 
 interface NegotiationDetails {
   title: string;
@@ -36,16 +37,7 @@ const GAIFAREDemo = () => {
     socialCostSaved: 0,
     gridStabilityContributions: 0
   });
-  const [energyData, setEnergyData] = useState({
-    solarGeneration: 4.2,
-    windGeneration: 2.8,
-    batteryLevel: 75,
-    homeConsumption: 3.5,
-    evCharging: 7.2,
-    gridExport: 0,
-    weatherCondition: 'sunny',
-    gridPrice: 0.12
-  });
+  // energyData is managed by useAPISData (live APIS polling with simulation fallback)
 
   const [agents] = useState([
     { 
@@ -153,11 +145,7 @@ const GAIFAREDemo = () => {
     togglePanel,
   } = useSystemPlanning();
 
-  // Use a ref to avoid stale closures in the setInterval
-  const planningRef = useRef({ baseEVKw: 7.2, baseHomeKw: 3.5 });
-  useEffect(() => {
-    planningRef.current = { baseEVKw: simulationBaseEVKw, baseHomeKw: simulationBaseHomeKw };
-  }, [simulationBaseEVKw, simulationBaseHomeKw]);
+  const { energyData, isLive, connectionError } = useAPISData(simulationBaseEVKw, simulationBaseHomeKw);
 
   const totalGeneration = energyData.solarGeneration + energyData.windGeneration;
   const totalConsumption = energyData.homeConsumption + energyData.evCharging;
@@ -181,45 +169,14 @@ const GAIFAREDemo = () => {
     fetchStarCount();
   }, []);
 
-  // Simulate real-time updates
+  // Real-time updates: clock, cumulative stats, negotiations, AI decisions
+  // Energy data is handled by useAPISData (live APIS or simulation fallback)
+  const energyDataRef = useRef(energyData);
+  useEffect(() => { energyDataRef.current = energyData; }, [energyData]);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setTime(new Date());
-      
-      // Simulate dynamic energy conditions
-      setEnergyData(prev => {
-        const hour = new Date().getHours();
-        const minute = new Date().getMinutes();
-        
-        // Solar generation based on time of day
-        const solarMultiplier = hour >= 6 && hour <= 18 ? 
-          Math.sin((hour - 6) * Math.PI / 12) * 0.8 + 0.2 : 0;
-        
-        // Realistic grid pricing - updates every 15 minutes with TOU patterns
-        let newGridPrice = prev.gridPrice;
-        if (minute % 15 === 0) { // Update every 15 minutes like real markets
-          // Time-of-use pricing pattern
-          if (hour >= 16 && hour <= 21) { // Peak hours (4-9 PM)
-            newGridPrice = 0.18 + Math.random() * 0.08; // $0.18-0.26/kWh
-          } else if (hour >= 6 && hour <= 16) { // Mid-peak (6 AM-4 PM)  
-            newGridPrice = 0.12 + Math.random() * 0.04; // $0.12-0.16/kWh
-          } else { // Off-peak (9 PM-6 AM)
-            newGridPrice = 0.06 + Math.random() * 0.04; // $0.06-0.10/kWh
-          }
-        }
-        
-        return {
-          ...prev,
-          solarGeneration: Math.max(0, 8 * solarMultiplier + Math.random() * 0.5 - 0.25),
-          windGeneration: Math.max(0, 3 + Math.random() * 2 - 1),
-          homeConsumption: planningRef.current.baseHomeKw * (0.8 + Math.random() * 0.4),
-          evCharging: planningRef.current.baseEVKw > 0
-            ? planningRef.current.baseEVKw * (0.9 + Math.random() * 0.2)
-            : 0,
-          batteryLevel: Math.max(10, Math.min(95, prev.batteryLevel + (Math.random() - 0.5) * 2)),
-          gridPrice: newGridPrice
-        };
-      });
 
       // Calculate cumulative savings vs non-AI system (accelerated for demo)
       setCumulativeStats(prev => {
@@ -229,17 +186,18 @@ const GAIFAREDemo = () => {
         
         // Baseline "dumb" system behavior (what happens without GAIFARE)
         const baselineConsumption = 4.5; // kWh - constant consumption, no optimization
-        const baselineGridUse = Math.max(0, baselineConsumption - (energyData.solarGeneration + energyData.windGeneration) * 0.65); // 65% efficiency without AI
-        const baselineWaste = Math.max(0, (energyData.solarGeneration + energyData.windGeneration) * 0.65 - baselineConsumption); // Unused renewable energy
-        
+        const liveData = energyDataRef.current;
+        const baselineGridUse = Math.max(0, baselineConsumption - (liveData.solarGeneration + liveData.windGeneration) * 0.65); // 65% efficiency without AI
+        const baselineWaste = Math.max(0, (liveData.solarGeneration + liveData.windGeneration) * 0.65 - baselineConsumption); // Unused renewable energy
+
         // AI-optimized system (current GAIFARE performance)
-        const aiConsumption = energyData.homeConsumption + energyData.evCharging;
-        const aiGridUse = Math.max(0, aiConsumption - (energyData.solarGeneration + energyData.windGeneration) * 0.95); // 95% AI efficiency
-        const aiWaste = Math.max(0, (energyData.solarGeneration + energyData.windGeneration) * 0.05); // Minimal waste with AI
-        
+        const aiConsumption = liveData.homeConsumption + liveData.evCharging;
+        const aiGridUse = Math.max(0, aiConsumption - (liveData.solarGeneration + liveData.windGeneration) * 0.95); // 95% AI efficiency
+        const aiWaste = Math.max(0, (liveData.solarGeneration + liveData.windGeneration) * 0.05); // Minimal waste with AI
+
         // Calculate savings per interval
         const energySaved = Math.max(0.1, (baselineGridUse - aiGridUse + baselineWaste - aiWaste) * intervalMinutes);
-        const costSaved = energySaved * energyData.gridPrice;
+        const costSaved = energySaved * liveData.gridPrice;
         
         // CO2 and Social Cost of Carbon calculations
         const co2SavedLbs = energySaved * 0.85; // lbs CO2 per kWh (US grid average)
@@ -248,9 +206,10 @@ const GAIFAREDemo = () => {
         const socialCostSaved = co2SavedTons * socialCostPerTon;
         
         // Grid stability contribution with higher demo impact
-        const gridContribution = (currentHour >= 16 && currentHour <= 21 && netFlow > 0) ? 
-          Math.abs(netFlow) * intervalMinutes * 1.2 : // Higher multiplier for demo visibility
-          Math.abs(netFlow) * intervalMinutes * 0.3;
+        const liveNetFlow = (liveData.solarGeneration + liveData.windGeneration) - (liveData.homeConsumption + liveData.evCharging);
+        const gridContribution = (currentHour >= 16 && currentHour <= 21 && liveNetFlow > 0) ?
+          Math.abs(liveNetFlow) * intervalMinutes * 1.2 : // Higher multiplier for demo visibility
+          Math.abs(liveNetFlow) * intervalMinutes * 0.3;
         
         // Add some variability for realistic demo behavior
         const efficiencyBonus = Math.random() * 0.5 + 0.8; // 0.8-1.3x multiplier
@@ -454,7 +413,7 @@ const GAIFAREDemo = () => {
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-800 mb-2">
             <Brain className="inline-block mr-3 text-green-600" size={40} />
-            GAIFARE Demo
+            GAIFARE / HYPHAE APIS Integration Demo
           </h1>
           <p className="text-lg text-gray-600 mb-4">
             <a href="https://github.com/orgs/open-renewable-energy-systems/repositories" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 underline">
@@ -476,11 +435,16 @@ const GAIFAREDemo = () => {
               })}
             </p>
             <p className="text-sm text-gray-500">
-              Grid Price: ${energyData.gridPrice.toFixed(3)}/kWh 
+              Grid Price: ${energyData.gridPrice.toFixed(3)}/kWh
               <span className="ml-2 text-xs">
                 {new Date().getHours() >= 16 && new Date().getHours() <= 21 ? '(Peak)' :
                  new Date().getHours() >= 6 && new Date().getHours() <= 16 ? '(Mid-Peak)' : '(Off-Peak)'}
               </span>
+              {isLive ? (
+                <span className="ml-3 text-xs font-semibold text-green-600">● APIS Live</span>
+              ) : (
+                <span className="ml-3 text-xs font-semibold text-yellow-600" title={connectionError ?? undefined}>● Simulation</span>
+              )}
             </p>
             
             <div className="border-t border-gray-200 pt-3">
@@ -681,16 +645,12 @@ const GAIFAREDemo = () => {
             `}} />
 
             {/* Animated flow dots - number based on energy intensity */}
-            {energyData.solarGeneration > 0.5 && (
-              <>
-                {Array.from({length: Math.min(Math.max(1, Math.ceil(energyData.solarGeneration / 2)), 4)}, (_, i) => (
-                  <div key={`solar-${i}`} className="flow-dot w-2 h-2 bg-yellow-400 opacity-70" style={{ 
-                    animation: 'flow-solar 2s infinite linear',
-                    animationDelay: `${i * 0.5}s`
-                  }} />
-                ))}
-              </>
-            )}
+            {Array.from({length: Math.min(Math.max(1, Math.ceil(Math.max(energyData.solarGeneration, 0.6) / 2)), 4)}, (_, i) => (
+              <div key={`solar-${i}`} className="flow-dot w-2 h-2 bg-yellow-400 opacity-70" style={{
+                animation: 'flow-solar 2s infinite linear',
+                animationDelay: `${i * 0.5}s`
+              }} />
+            ))}
 
             {energyData.windGeneration > 0.5 && (
               <>
@@ -714,16 +674,12 @@ const GAIFAREDemo = () => {
               </>
             )}
 
-            {energyData.evCharging > 0.5 && (
-              <>
-                {Array.from({length: Math.min(Math.max(1, Math.ceil(energyData.evCharging / 2)), 5)}, (_, i) => (
-                  <div key={`ev-${i}`} className="flow-dot w-2 h-2 bg-green-400 opacity-70" style={{ 
-                    animation: 'flow-ev 1.6s infinite linear',
-                    animationDelay: `${i * 0.35}s`
-                  }} />
-                ))}
-              </>
-            )}
+            {Array.from({length: Math.min(Math.max(1, Math.ceil(Math.max(energyData.evCharging, 0.6) / 2)), 5)}, (_, i) => (
+              <div key={`ev-${i}`} className="flow-dot w-2 h-2 bg-green-400 opacity-70" style={{
+                animation: 'flow-ev 1.6s infinite linear',
+                animationDelay: `${i * 0.35}s`
+              }} />
+            ))}
 
             {Math.abs(netFlow) > 0.5 && (
               <>
@@ -758,19 +714,17 @@ const GAIFAREDemo = () => {
               </defs>
 
               {/* Solar to Battery flow */}
+              <line
+                x1="83%" y1="27%" x2="58%" y2="47%"
+                stroke="#d1d5db"
+                strokeWidth="4"
+                markerEnd="url(#arrow-solar)"
+                opacity="0.5"
+              />
               {energyData.solarGeneration > 0.5 && (
-                <>
-                  <line 
-                    x1="83%" y1="27%" x2="58%" y2="47%" 
-                    stroke="#d1d5db" 
-                    strokeWidth="4"
-                    markerEnd="url(#arrow-solar)"
-                    opacity="0.5"
-                  />
-                  <text x="70%" y="35%" fill="#eab308" fontSize="10" className="font-bold">
-                    {energyData.solarGeneration.toFixed(1)}kW
-                  </text>
-                </>
+                <text x="70%" y="35%" fill="#eab308" fontSize="10" className="font-bold">
+                  {energyData.solarGeneration.toFixed(1)}kW
+                </text>
               )}
 
               {/* Wind to Battery flow */}
@@ -802,19 +756,17 @@ const GAIFAREDemo = () => {
               </text>
 
               {/* Battery to EV flow */}
+              <line
+                x1="58%" y1="53%" x2="83%" y2="78%"
+                stroke="#d1d5db"
+                strokeWidth="4"
+                markerEnd="url(#arrow-ev)"
+                opacity="0.5"
+              />
               {energyData.evCharging > 1 && (
-                <>
-                  <line 
-                    x1="58%" y1="53%" x2="83%" y2="78%" 
-                    stroke="#d1d5db" 
-                    strokeWidth="4"
-                    markerEnd="url(#arrow-ev)"
-                    opacity="0.5"
-                  />
-                  <text x="75%" y="70%" fill="#16a34a" fontSize="10" className="font-bold">
-                    {energyData.evCharging.toFixed(1)}kW
-                  </text>
-                </>
+                <text x="75%" y="70%" fill="#16a34a" fontSize="10" className="font-bold">
+                  {energyData.evCharging.toFixed(1)}kW
+                </text>
               )}
 
               {/* Grid connection flow - direction changes based on import/export */}
