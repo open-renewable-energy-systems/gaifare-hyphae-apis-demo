@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Settings, Brain, Wifi, Zap, Battery, Home, Sun, Wind, Car, TrendingUp } from 'lucide-react';
+import { useSystemPlanning } from './hooks/useSystemPlanning';
+import { SystemPlanningPanel } from './components/SystemPlanning';
 
 interface NegotiationDetails {
   title: string;
@@ -140,6 +142,23 @@ const GAIFAREDemo = () => {
   const [starCount, setStarCount] = useState<number | null>(null);
   const [selectedEnergyComponent, setSelectedEnergyComponent] = useState<string | null>(null);
 
+  const {
+    config: planningConfig,
+    recommendations: planningRecommendations,
+    updateConfig: updatePlanningConfig,
+    updateEVType,
+    simulationBaseEVKw,
+    simulationBaseHomeKw,
+    isPanelOpen,
+    togglePanel,
+  } = useSystemPlanning();
+
+  // Use a ref to avoid stale closures in the setInterval
+  const planningRef = useRef({ baseEVKw: 7.2, baseHomeKw: 3.5 });
+  useEffect(() => {
+    planningRef.current = { baseEVKw: simulationBaseEVKw, baseHomeKw: simulationBaseHomeKw };
+  }, [simulationBaseEVKw, simulationBaseHomeKw]);
+
   const totalGeneration = energyData.solarGeneration + energyData.windGeneration;
   const totalConsumption = energyData.homeConsumption + energyData.evCharging;
   const netFlow = totalGeneration - totalConsumption;
@@ -193,7 +212,10 @@ const GAIFAREDemo = () => {
           ...prev,
           solarGeneration: Math.max(0, 8 * solarMultiplier + Math.random() * 0.5 - 0.25),
           windGeneration: Math.max(0, 3 + Math.random() * 2 - 1),
-          homeConsumption: 2.5 + Math.random() * 2,
+          homeConsumption: planningRef.current.baseHomeKw * (0.8 + Math.random() * 0.4),
+          evCharging: planningRef.current.baseEVKw > 0
+            ? planningRef.current.baseEVKw * (0.9 + Math.random() * 0.2)
+            : 0,
           batteryLevel: Math.max(10, Math.min(95, prev.batteryLevel + (Math.random() - 0.5) * 2)),
           gridPrice: newGridPrice
         };
@@ -507,6 +529,16 @@ const GAIFAREDemo = () => {
           </a>
           <p className="text-sm text-gray-500 mt-2">Support the project by giving it a star!</p>
         </div>
+
+        {/* System Planning Tool */}
+        <SystemPlanningPanel
+          isPanelOpen={isPanelOpen}
+          togglePanel={togglePanel}
+          config={planningConfig}
+          recommendations={planningRecommendations}
+          updateConfig={updatePlanningConfig}
+          updateEVType={updateEVType}
+        />
 
         {/* Live Energy Flow Network */}
         <div className="bg-white rounded-lg p-6 shadow-md mb-8">
